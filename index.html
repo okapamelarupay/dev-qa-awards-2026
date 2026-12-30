@@ -14,17 +14,17 @@
   <style>
     /* ===== TOKENS ===== */
     :root {
-      --ink: #0d0c0b;
-      --bronze-1: #0d0c0b;
-      --bronze-2: #c8a252;
-      --gold-deep: #c8a252;
-      --gold: #c8a252;
-      --gold-hi: #e6d39a;
-      --cream: #e6d39a;
-      --magenta: #c8a252;
-      --cyan: #e6d39a;
-      --sun: #c8a252;
+      /* Color distribution: ~60% dark base, ~30% text and neutral surfaces, ~10% gold accent */
+      --ink: #0d0c0b;          /* base */
+      --surface: #171510;      /* raised surfaces (passcode window) */
+      --ivory: #efe6cf;        /* reading text: warm neutral, leaves gold for accents */
+      --gold-deep: #9c7a3a;    /* deep gold for gradients */
+      --gold: #c8a252;         /* accent */
+      --gold-hi: #e6d39a;      /* light accent: titles and highlights */
+      --cream: var(--ivory);
+      --sun: #e6d39a;          /* statue glow */
       --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* strong ease-out curve for the interface */
       --display: "Cinzel", "Trajan Pro", Georgia, serif;
       --body: "Cormorant Garamond", Garamond, Georgia, serif;
     }
@@ -60,9 +60,10 @@
       transition: opacity 0.6s ease;
     }
 
-    /* En el escenario, el fondo es sólido y igual al del marco */
+    /* On the stage, the background is solid and matches the frame */
     body.in-stage::before {
       opacity: 0;
+      animation-play-state: paused; /* don't animate a hidden background */
     }
 
     #stage {
@@ -89,7 +90,7 @@
       }
     }
 
-    /* ===== PANTALLAS ===== */
+    /* ===== SCREENS ===== */
     .screen {
       position: fixed;
       inset: 0;
@@ -101,8 +102,8 @@
       opacity: 0;
       visibility: hidden;
       transition:
-        opacity 0.6s var(--ease),
-        visibility 0.6s;
+        opacity 0.4s var(--ease-out),
+        visibility 0.4s;
     }
 
     .screen.active {
@@ -193,9 +194,9 @@
       text-transform: uppercase;
       color: var(--ink);
       background: linear-gradient(135deg,
-          var(--sun),
-          #c8a252 50%,
-          var(--magenta));
+          var(--gold-hi),
+          var(--gold) 55%,
+          var(--gold-deep));
       border: 0;
       border-radius: 999px;
       padding: 22px 52px;
@@ -209,9 +210,18 @@
         opacity 0.25s;
     }
 
-    .btn:hover:not(:disabled) {
-      transform: translateY(-2px);
-      filter: brightness(1.08);
+    /* Hover only with a fine pointer: on mobile it doesn't stick after a tap */
+    @media (hover: hover) and (pointer: fine) {
+      .btn:hover:not(:disabled) {
+        transform: translateY(-2px);
+        filter: brightness(1.08);
+      }
+    }
+
+    /* Press feedback */
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+      transition: transform 160ms var(--ease-out), filter 0.25s, opacity 0.25s;
     }
 
     .btn:focus-visible {
@@ -239,7 +249,7 @@
 
     .btn.ghost {
       background: transparent;
-      color: var(--cyan);
+      color: var(--ivory);
       border: 2px solid rgba(230, 211, 154, 0.7);
       box-shadow: none;
       padding: 16px 32px;
@@ -247,7 +257,7 @@
       border-radius: 999px;
     }
 
-    /* Selector de categoría (barra inferior) */
+    /* Category selector (bottom bar) */
     .cat-select {
       -webkit-appearance: none;
       appearance: none;
@@ -273,7 +283,7 @@
       color: var(--cream);
     }
 
-    /* Botón de clave: siempre en la franja superior, en todas las categorías */
+    /* Passcode button: always in the top strip, in every category */
     .band-tools {
       position: absolute;
       right: 28px;
@@ -303,7 +313,7 @@
       cursor: default;
     }
 
-    /* Ventana de clave para revelar ganadores */
+    /* Passcode window to reveal winners */
     .gate {
       position: fixed;
       inset: 0;
@@ -322,8 +332,22 @@
       width: min(380px, 90vw);
       padding: 32px;
       border: 1px solid rgba(200, 162, 82, 0.6);
-      background: #0d0c0b;
+      background: var(--surface);
       text-align: center;
+      animation: gate-in 0.22s var(--ease-out) both;
+    }
+
+    /* Passcode window entrance: starts near full size, not from nothing */
+    @keyframes gate-in {
+      from {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
     }
 
     .gate-kicker {
@@ -366,7 +390,7 @@
       font-size: 13px;
     }
 
-    /* Botón neutro para revelar al ganador (sin el dorado de las demás acciones) */
+    /* Neutral button to reveal the winner (without the gold used by other actions) */
     .bottom-bar .btn.neutral {
       background: #0d0c0b;
       color: var(--cream);
@@ -374,7 +398,7 @@
       box-shadow: none;
     }
 
-    /* Carrusel de fotos en 4 tiras verticales (portada) */
+    /* Photo carousel in 4 vertical strips (cover) */
     .strips {
       position: absolute;
       inset: 0;
@@ -400,6 +424,11 @@
 
     .track.rev {
       animation-name: strip-down;
+    }
+
+    /* The cover strips only move while visible */
+    .screen:not(.active) .track {
+      animation-play-state: paused;
     }
 
     .track img {
@@ -482,7 +511,7 @@
       font-style: italic;
     }
 
-    /* ===== ESCENARIO (1457 × 672, escalado a la ventana) ===== */
+    /* ===== STAGE (1457 × 672, scaled to the window) ===== */
     #stage {
       justify-content: center;
     }
@@ -491,7 +520,7 @@
       position: fixed;
       left: 50%;
       top: 0;
-      width: 1457px;
+      width: var(--W, 1457px);
       height: var(--H, 672px);
       transform: translateX(-50%) scale(var(--s, 0.8));
       transform-origin: top center;
@@ -500,13 +529,13 @@
       overflow: hidden;
     }
 
-    /* Panel izquierdo (bronce) */
+    /* Left panel (bronze) */
     .left-panel {
       position: absolute;
       left: 0;
       top: 0;
-      width: 1457px;
-      height: 672px;
+      width: var(--W, 1457px);
+      height: var(--H, 672px);
       background: linear-gradient(90deg,
           #0d0c0b 0%,
           #0d0c0b 45%,
@@ -535,13 +564,64 @@
       background: linear-gradient(90deg, #e6d39a, #c8a252);
     }
 
-    /* Caja de categoría */
+    /* Floating lights: soft gold spotlights behind the grid (transform and opacity only) */
+    .lights {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    /* Gold particles: drift upward slowly, sway and twinkle */
+    .light {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      width: var(--d);
+      height: var(--d);
+      border-radius: 50%;
+      background: radial-gradient(circle,
+          #fff3c4 0%,
+          rgba(230, 211, 154, 0.85) 35%,
+          rgba(200, 162, 82, 0) 70%);
+      box-shadow: 0 0 calc(var(--d) * 2.5) rgba(230, 211, 154, 0.45);
+      opacity: 0;
+      animation: particle-drift var(--t, 14s) ease-in-out var(--delay, 0s) infinite;
+    }
+
+    @keyframes particle-drift {
+      0% {
+        transform: translate3d(0, 0, 0);
+        opacity: 0;
+      }
+
+      15% {
+        opacity: var(--o, 0.6);
+      }
+
+      50% {
+        transform: translate3d(calc(var(--mx) * 0.5), calc(var(--my) * 0.5), 0);
+        opacity: calc(var(--o, 0.6) * 0.45);
+      }
+
+      85% {
+        opacity: var(--o, 0.6);
+      }
+
+      100% {
+        transform: translate3d(var(--mx), var(--my), 0);
+        opacity: 0;
+      }
+    }
+
+    /* Category box */
     .catbox {
       position: absolute;
       left: 0;
       top: 0;
-      width: 1457px;
-      height: 150px;
+      width: var(--W, 1457px);
+      height: var(--CAT, 150px);
       background: #0d0c0b;
       border: 1px solid rgba(200, 162, 82, 0.6);
       overflow: hidden;
@@ -556,7 +636,7 @@
       filter: drop-shadow(0 4px 10px rgba(13, 12, 11, 0.5));
     }
 
-    /* Estatuilla: gira y brilla al revelar al ganador */
+    /* Statue: rotates and glows when the winner is revealed */
     .statue.celebrate {
       animation: statue-win 2.4s var(--ease) both;
     }
@@ -641,7 +721,7 @@
     .cat-sub {
       font-size: 20px;
       line-height: 1.3;
-      color: #e6d39a;
+      color: var(--ivory);
       margin: 10px 0 0;
       font-style: normal;
     }
@@ -666,7 +746,7 @@
       }
     }
 
-    /* Huecos de la cuadrícula (estructura visible antes de revelar) */
+    /* Grid slots (structure visible before reveal) */
     .gframe {
       position: absolute;
       border: 1px solid rgba(200, 162, 82, 0.18);
@@ -678,35 +758,16 @@
       opacity: 0;
     }
 
-    /* Panel derecho (transmisión) */
+    /* Right panel (broadcast) */
     .broadcast {
       position: absolute;
       left: 0;
-      top: calc(var(--H, 672px) - 76px);
-      width: 1457px;
-      height: 76px;
+      top: calc(var(--H, 672px) - var(--BC, 76px));
+      width: var(--W, 1457px);
+      height: var(--BC, 76px);
       overflow: hidden;
       background: #0d0c0b;
       border-top: 1px solid rgba(200, 162, 82, 0.35);
-    }
-
-    .beam {
-      position: absolute;
-      inset: -20% -10%;
-      pointer-events: none;
-      opacity: 0;
-      background: none;
-      animation: sweep 8s ease-in-out infinite alternate;
-    }
-
-    @keyframes sweep {
-      from {
-        transform: rotate(-8deg);
-      }
-
-      to {
-        transform: rotate(10deg);
-      }
     }
 
     .bc-top {
@@ -718,12 +779,6 @@
       letter-spacing: 0.3em;
       color: var(--gold);
       text-transform: uppercase;
-    }
-
-    @keyframes blink {
-      50% {
-        opacity: 0.25;
-      }
     }
 
     .counter-big {
@@ -760,7 +815,7 @@
       position: absolute;
       left: 0;
       top: 164px;
-      width: 1457px;
+      width: var(--W, 1457px);
       text-align: center;
       font-family: var(--display);
       font-size: 16px;
@@ -770,20 +825,20 @@
       opacity: 0.9;
     }
 
-    /* Tarjetas de nominados / ganadores (slots reutilizables) */
+    /* Nominee / winner cards (reusable slots) */
     .slot {
       position: absolute;
       opacity: 0;
       pointer-events: none;
       transform: perspective(1000px) rotateY(-85deg) scale(0.94);
       transition:
-        left 0.9s var(--ease),
-        top 0.9s var(--ease),
-        width 0.9s var(--ease),
-        height 0.9s var(--ease),
-        opacity 0.6s var(--ease),
-        transform 0.9s var(--ease),
-        box-shadow 0.9s;
+        left 0.55s var(--ease-out),
+        top 0.55s var(--ease-out),
+        width 0.55s var(--ease-out),
+        height 0.55s var(--ease-out),
+        opacity 0.4s var(--ease-out),
+        transform 0.55s var(--ease-out),
+        box-shadow 0.55s;
     }
 
     .slot.show {
@@ -791,16 +846,39 @@
       transform: none;
     }
 
+    /* Flipping card: the back is the stage and the front is the photo */
+    .slot { perspective: 1000px; }
     .slot .photo {
       position: absolute;
       left: 0;
       top: 0;
       right: 0;
-      overflow: hidden;
       border: 3px solid #c8a252;
       background: #0d0c0b;
+      transform-style: preserve-3d;
+      transition: transform 0.8s var(--ease-out);
+    }
+    .slot .photo.open { transform: rotateY(180deg); }
+    /* The name plate appears when the card flips */
+    .slot .photo:not(.open) ~ .plate { opacity: 0; }
+    .slot .plate { transition: opacity 0.5s var(--ease) 0.3s; }
+    .slot .face {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .slot .face.back {
+      background: #0d0c0b url("img/nominado.jpeg") center / cover no-repeat;
       box-shadow: inset 0 0 25px rgba(13, 12, 11, 0.5);
     }
+    .slot .face.front { transform: rotateY(180deg); }
+    /* No photo: the front shows the stage instead of the statue */
+    .slot .photo.noimg .face.front {
+      background: #0d0c0b url("img/nominado.jpeg") center / cover no-repeat;
+    }
+    .slot .photo.noimg .face.front img { display: none; }
 
     .slot img {
       position: absolute;
@@ -864,7 +942,7 @@
       letter-spacing: 0.03em;
       text-align: center;
       padding: 0 10px;
-      /* Sin retraso: la placa gira junto con la foto */
+      /* No delay: the plate turns together with the photo */
     }
 
     .slot.show .plate {
@@ -880,7 +958,7 @@
       max-width: 100%;
     }
 
-    /* Brillo dorado al revelar al ganador */
+    /* Gold glow when the winner is revealed */
     .slot.win {
       box-shadow:
         0 0 0 2px rgba(230, 211, 154, 0.55),
@@ -934,7 +1012,7 @@
       }
     }
 
-    /* Confeti */
+    /* Confetti */
     .confetti {
       position: fixed;
       inset: 0;
@@ -966,8 +1044,8 @@
       }
     }
 
-    /* Controles */
-    /* Controles visibles solo dentro del escenario */
+    /* Controls */
+    /* Controls visible only inside the stage */
     .bottom-bar {
       opacity: 0;
       visibility: hidden;
@@ -981,30 +1059,6 @@
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
-    }
-
-    .rotate-hint {
-      display: none;
-    }
-
-    @media (orientation: portrait) and (max-width: 700px) {
-      .rotate-hint {
-        display: flex;
-        position: fixed;
-        inset: 0;
-        z-index: 50;
-        align-items: center;
-        justify-content: center;
-        padding: 32px;
-        text-align: center;
-        background: #0d0c0b;
-        color: var(--gold-hi);
-        font-family: var(--display);
-        font-size: 16px;
-        letter-spacing: 0.2em;
-        text-transform: uppercase;
-        line-height: 1.6;
-      }
     }
 
     .bottom-bar {
@@ -1027,7 +1081,7 @@
       pointer-events: auto;
     }
 
-    /* Pantallas estrechas: los botones se alinean a la derecha de la franja, sin tapar el contador */
+    /* Narrow screens: buttons align right in the strip, without covering the counter */
     @media (max-width: 1000px) {
       .bottom-bar {
         left: 0;
@@ -1046,6 +1100,139 @@
       .bottom-bar .btn.ghost {
         padding: 0 18px;
       }
+    }
+
+    /* ===== PORTRAIT (phone in portrait): the stage reflows into one column ===== */
+    body.portrait .rule-v {
+      display: none;
+    }
+
+    body.portrait .statue {
+      left: 16px;
+      top: 14px;
+      width: 64px;
+    }
+
+    /* Portrait header: height follows content (text and, below it, the selector) */
+    body.portrait .catbox {
+      height: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.portrait .cat-text {
+      position: relative;
+      left: auto;
+      right: auto;
+      top: auto;
+      order: 1;
+      margin: 14px 16px 0 96px;
+    }
+
+    body.portrait .cat-event {
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      margin-bottom: 6px;
+    }
+
+    body.portrait .cat-title {
+      font-size: 22px;
+    }
+
+    body.portrait .cat-sub {
+      font-size: 16px;
+      line-height: 1.25;
+      margin-top: 6px;
+    }
+
+    body.portrait .cat-links {
+      font-size: 11px;
+      margin-top: 6px;
+    }
+
+    body.portrait .band-tools {
+      position: relative;
+      order: 2;
+      top: auto;
+      bottom: auto;
+      left: auto;
+      right: auto;
+      margin: 16px 16px 16px;
+      transform: none;
+    }
+
+    body.portrait .cat-select {
+      flex: 1;
+      width: auto;
+      min-width: 0;
+      height: 44px;
+      font-size: 12px;
+    }
+
+    body.portrait .key-btn {
+      height: 44px;
+      font-size: 12px;
+      padding: 0 16px;
+    }
+
+    /* "Categoría" label on the left and the counter on the right, on one line (row-reverse) */
+    body.portrait .bc-top {
+      left: 16px;
+      right: auto;
+      bottom: auto;
+      top: 24px;
+      font-size: 12px;
+    }
+
+    body.portrait .counter-big {
+      left: auto;
+      right: 16px;
+      bottom: auto;
+      top: 10px;
+      font-size: 38px;
+    }
+
+    body.portrait .counter-big small {
+      font-size: 14px;
+    }
+
+    body.portrait .phase-label {
+      font-size: 14px;
+      letter-spacing: 0.2em;
+    }
+
+    body.portrait .slot .plate {
+      height: 46px;
+      font-size: 14px;
+      padding: 0 6px;
+    }
+
+    body.portrait .slot .tag {
+      height: auto;
+      min-height: 22px;
+      padding: 3px 6px;
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      line-height: 1.25;
+      text-align: center;
+      white-space: normal;
+    }
+
+    body.portrait .bottom-bar {
+      gap: 8px;
+      padding: 0 12px;
+      justify-content: stretch;
+    }
+
+    body.portrait .bottom-bar .btn {
+      flex: 1;
+      min-width: 0;
+      height: 46px;
+      padding: 0 8px;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      white-space: normal;
+      line-height: 1.2;
     }
 
     .hint {
@@ -1101,6 +1288,13 @@
 
       .confetti {
         display: none;
+      }
+
+      .slot .photo { transition: none; }
+      /* Reduced motion: particles stay still and soft */
+      .light {
+        animation: none;
+        opacity: var(--o, 0.4);
       }
     }
   </style>
@@ -1160,10 +1354,12 @@
     </div>
   </section>
 
-  <!-- ===== ESCENARIO ===== -->
+  <!-- ===== STAGE ===== -->
   <section id="stage" class="screen" aria-label="Categorías">
     <div class="scene" id="scene">
       <div class="left-panel"></div>
+
+      <div class="lights" id="lights" aria-hidden="true"></div>
 
       <div class="catbox" id="catbox">
         <img class="statue" src="img/estatua.png" alt="" />
@@ -1180,7 +1376,6 @@
       </div>
 
       <div class="broadcast">
-        <div class="beam"></div>
         <div class="bc-top">Categoría</div>
         <div class="bc-rule"></div>
         <p class="counter-big" id="counterBig">00<small>/13</small></p>
@@ -1194,7 +1389,7 @@
     </div>
   </section>
 
-  <!-- ===== FIN ===== -->
+  <!-- ===== END ===== -->
   <section id="end" class="screen" aria-label="Fin">
     <div class="hero">
       <p class="kicker">Gracias por participar</p>
@@ -1228,18 +1423,14 @@
     </div>
   </div>
 
-  <div class="rotate-hint" aria-hidden="true">
-    Gira el dispositivo en horizontal para ver la premiación
-  </div>
-
   <div class="bottom-bar" id="bottomBar">
     <button class="btn ghost" id="prevBtn">← Anterior</button>
     <button class="btn" id="nextBtn" aria-live="polite">Revelar</button>
   </div>
 
   <script>
-    // ===== DATOS =====
-    // nom = nominados (orden de la maqueta) · primer / segundo = ganadores por lugar
+    // ===== DATA =====
+    // nom = nominees (layout order) · primer / segundo = winners by place
     const CATS = [
       {
         title: "Ctrl + Z humano",
@@ -1414,17 +1605,51 @@
       },
     ];
 
-    // ===== GEOMETRÍA (coordenadas del escenario 1457 × 672) =====
-    const PLATE_GAP = 8,
-      PLATE_H = 56;
-    // Área central del escenario (a la derecha de la columna de categoría)
-    const AREA = { x: 0, w: 1457, cy: 382 };
+    // ===== GEOMETRY (stage coordinates 1457 × 672) =====
+    const PLATE_GAP = 8;
+    let PLATE_H = 56;
+    let PORTRAIT = false; // portrait screen (phone): the stage reflows into a column
+    // Central stage area (to the right of the category column)
+    const AREA = { x: 0, w: 1457, cy: 382, top: 150, bottom: 596 };
     const NOM = 320,
       NOM_GAP = 24;
     const NOM_W = 4 * NOM + 3 * NOM_GAP;
+    const ROW_GAP = 22; // vertical gap between rows in portrait view
     let GRID = [];
-    let nomCount = 4; // nominados de la categoría actual (2 a 4)
+    let nomCount = 4; // nominees in the current category (2 to 4)
+    // Lays out card rows (rowCounts: cards per row) in the visible area
+    // all at the same size, fitted to the available width and height
+    function flowLayout(rowCounts, base, top, bottom) {
+      const r = rowCounts.length;
+      const maxK = Math.max(...rowCounts, 1);
+      let s = Math.min(base, (AREA.w - 32 - (maxK - 1) * 16) / maxK);
+      s = Math.min(s, (bottom - top - (r - 1) * ROW_GAP) / r - PLATE_GAP - PLATE_H);
+      s = Math.max(Math.floor(s), 80);
+      const blockH = r * (s + PLATE_GAP + PLATE_H) + (r - 1) * ROW_GAP;
+      let y = top + Math.max(0, (bottom - top - blockH) / 2);
+      return rowCounts.map((k) => {
+        const rowW = k * s + (k - 1) * 16;
+        const x0 = AREA.x + (AREA.w - rowW) / 2;
+        const row = {
+          y,
+          s,
+          xs: Array.from({ length: k }, (_, i) => x0 + i * (s + 16)),
+        };
+        y += s + PLATE_GAP + PLATE_H + ROW_GAP;
+        return row;
+      });
+    }
     function computeGrid() {
+      if (PORTRAIT) {
+        // Up to 2 nominees per row: 2 → one row · 3 → 2 + 1 · 4 → 2 + 2
+        const n = nomCount;
+        const rowCounts = n <= 2 ? [n] : [2, n - 2];
+        GRID = [];
+        flowLayout(rowCounts, 300, AREA.top, AREA.bottom).forEach((row) =>
+          row.xs.forEach((x) => GRID.push({ x, y: row.y, w: row.s, h: row.s })),
+        );
+        return;
+      }
       const W = nomCount * NOM + (nomCount - 1) * NOM_GAP;
       GRID = Array.from({ length: nomCount }, (_, i) => ({
         x: AREA.x + (AREA.w - W) / 2 + i * (NOM + NOM_GAP),
@@ -1434,9 +1659,9 @@
       }));
     }
     computeGrid();
-    // Nombres de las personas que son mujeres (se usa para decir "Ganadora"). Completar en esta lista.
+    // Names of the women (used to say "Ganadora"). Complete this list.
     const MUJERES = new Set(["Pamela Rupay", "Jenny Rojas"]);
-    // Palabra del título del ganador según sea una o varias personas y su género
+    // Winner title word depending on the number of people and their gender
     const ganadorWord = (names, cap) => {
       const f = names.map((n) => MUJERES.has(n));
       let w;
@@ -1446,17 +1671,40 @@
     };
     const CARD_GAP = 16,
       GROUP_GAP = 36;
-    // Ajusta el tamaño de un grupo de tarjetas para que quepa en maxW
+    // Sizes a group of cards to fit within maxW
     const fitSize = (n, base, maxW) => {
       let s = base;
       while (s * n + CARD_GAP * (n - 1) > maxW && s > 120) s -= 4;
       return s;
     };
-    // Posiciones de ganadores: primer lugar a la izquierda, empate de segundo a la derecha, todo centrado
+    // Winner positions: first place on the left, second-place tie on the right, all centered
     function winnerLayout(c, withTies) {
       const hasSeg = withTies && c.segundo.length > 0;
       const np = c.primer.length,
         nt = c.segundo.length;
+      if (PORTRAIT) {
+        // Portrait: first place in one row and the second-place tie below
+        const rows = flowLayout(
+          hasSeg ? [Math.max(np, 1), nt] : [Math.max(np, 1)],
+          280,
+          AREA.top,
+          AREA.bottom,
+        );
+        return {
+          primer: c.primer.map((_, i) => ({
+            x: rows[0].xs[i],
+            y: rows[0].y,
+            s: rows[0].s,
+          })),
+          tie: hasSeg
+            ? c.segundo.map((_, i) => ({
+                x: rows[1].xs[i],
+                y: rows[1].y,
+                s: rows[1].s,
+              }))
+            : [],
+        };
+      }
       const pBase = hasSeg ? (np === 1 ? 300 : 240) : np === 1 ? 300 : 260;
       const pS = fitSize(np, pBase, AREA.w);
       const pW = pS * np + CARD_GAP * (np - 1);
@@ -1480,16 +1728,16 @@
       };
     }
 
-    // ===== ESTADO =====
+    // ===== STATE =====
     const $ = (id) => document.getElementById(id);
-    let order = []; // orden aleatorio de categorías
-    let ci = 0; // índice dentro de order
-    let step = 0; // pasos revelados en la categoría actual
-    let steps = []; // pasos de la categoría: nominado 1..4, primer, segundo
+    let order = []; // random category order
+    let ci = 0; // index within order
+    let step = 0; // steps revealed in the current category
+    let steps = []; // category steps: nominee 1..4, primer, segundo
     let busy = false;
-    const slots = []; // 4 tarjetas reutilizables
+    const slots = []; // 4 reusable cards
 
-    // ===== UTILIDADES =====
+    // ===== UTILITIES =====
     const slug = (s) =>
       s
         .normalize("NFD")
@@ -1515,19 +1763,56 @@
       document.body.classList.toggle("in-stage", id === "stage");
     }
 
-    // Escala el escenario al ancho y lo estira en alto para ocupar toda la pantalla (sin contar la barra inferior)
+    // Portrait: measures the header (by its text) and places the nominees area right below
+    function syncHeader() {
+      const h = $("catbox").offsetHeight;
+      document.documentElement.style.setProperty("--CAT", h + "px");
+      AREA.top = h + 56;
+      AREA.cy = (AREA.top + AREA.bottom) / 2;
+      $("phaseLabel").style.top = h + 14 + "px";
+    }
+
+    // Scales the stage to the width and stretches it in height to fill the screen (excluding the bottom bar)
     function fitScene() {
-      // El escenario llena todo el alto de la ventana: H * s = innerHeight
-      const s = Math.min((innerWidth - 24) / 1457, 1.6, innerHeight / 560);
-      const H = innerHeight / s;
+      PORTRAIT = innerHeight > innerWidth;
+      document.body.classList.toggle("portrait", PORTRAIT);
       const root = document.documentElement.style;
+      let W, s, H, CAT_H, BC_H, barC;
+      if (PORTRAIT) {
+        // Phone in portrait: unscaled, the stage fills the screen in one column
+        W = innerWidth;
+        s = 1;
+        H = innerHeight;
+        CAT_H = $("catbox").offsetHeight || 200; // category header (by its content)
+        BC_H = 120; // bottom strip (counter and buttons)
+        PLATE_H = 46;
+        barC = H - 30; // center of the button bar
+        AREA.top = CAT_H + 56;
+        AREA.bottom = H - BC_H - 12;
+      } else {
+        // The stage fills the window height: H * s = innerHeight
+        W = 1457;
+        s = Math.min((innerWidth - 24) / 1457, 1.6, innerHeight / 560);
+        H = innerHeight / s;
+        CAT_H = 150;
+        BC_H = 76;
+        PLATE_H = 56;
+        barC = H - 38; // center of the 76-unit strip
+        AREA.top = 150;
+        AREA.bottom = H - 76;
+      }
+      AREA.w = W;
+      AREA.x = 0;
+      AREA.cy = (AREA.top + AREA.bottom) / 2;
+      root.setProperty("--W", W + "px");
       root.setProperty("--s", s);
       root.setProperty("--H", H + "px");
-      // Botones centrados en la franja inferior (centro = H - 38 unidades, franja de 76)
-      root.setProperty("--bar-top", (H - 38) * s - 26 + "px");
-      AREA.cy = (150 + (H - 76)) / 2;
+      root.setProperty("--CAT", CAT_H + "px");
+      root.setProperty("--BC", BC_H + "px");
+      root.setProperty("--bar-top", barC * s - 26 + "px");
       computeGrid();
-      $("phaseLabel").style.top = Math.max(GRID[0].y - 30, 164) + "px";
+      $("phaseLabel").style.top =
+        (PORTRAIT ? CAT_H + 14 : Math.max(GRID[0].y - 30, 164)) + "px";
       document.querySelectorAll(".gframe").forEach((gh, i) => {
         const g = GRID[i];
         if (g)
@@ -1541,10 +1826,16 @@
       relayout();
     }
 
-    // Vuelve a colocar las tarjetas ya reveladas con la geometría actual (sin efectos)
+    // Repositions the revealed cards with the current geometry (no effects)
     function relayout() {
-      if (!steps.length || !step) return;
+      if (!steps.length) return;
       const c = cat();
+      // Face-down nominees must also follow the current grid
+      for (let i = 0; i < c.nom.length; i++) {
+        const g = GRID[i];
+        if (g) place(slots[i], g.x, g.y, g.w, g.h);
+      }
+      if (!step) return;
       const segIdx = steps.findIndex((x) => x.type === "segundo");
       const withTies = segIdx >= 0 && step > segIdx;
       for (let k = 0; k < step; k++) {
@@ -1582,7 +1873,7 @@
       for (let i = 0; i < 4; i++) {
         const el = document.createElement("div");
         el.className = "slot";
-        el.innerHTML = `<div class="photo"><img alt=""><div class="tag"></div></div><div class="plate"></div>`;
+        el.innerHTML = `<div class="photo"><div class="face back"></div><div class="face front"><img alt=""><div class="tag"></div></div></div><div class="plate"></div>`;
         host.appendChild(el);
         slots.push({
           el,
@@ -1594,7 +1885,7 @@
       }
     }
 
-    // Posiciona una tarjeta. h = alto de la foto; la placa va justo debajo.
+    // Positions a card. h = photo height; the plate sits right below.
     function place(s, x, y, w, h) {
       Object.assign(s.el.style, {
         left: x + "px",
@@ -1621,13 +1912,16 @@
       s.img.classList.add("fade");
       const im = new Image();
       im.onload = () => {
-        if (s.want !== src) return; // llegó una foto más reciente: no sobrescribir
+        if (s.want !== src) return; // a newer photo arrived: don't overwrite
+        s.photo.classList.remove("noimg");
         s.img.src = src;
         requestAnimationFrame(() => s.img.classList.remove("fade"));
       };
       im.onerror = () => {
         if (s.want !== src) return;
-        s.img.src = "img/estatua.png";
+        // No photo: the card shows the stage background, not the statue
+        s.img.removeAttribute("src");
+        s.photo.classList.add("noimg");
         requestAnimationFrame(() => s.img.classList.remove("fade"));
       };
       im.src = src;
@@ -1635,6 +1929,7 @@
 
     function hideSlot(s) {
       s.el.classList.remove("show", "win", "flash", "tagged");
+      s.photo.classList.remove("open");
     }
 
     function confettiBurst() {
@@ -1653,13 +1948,13 @@
       }
     }
 
-    // ===== CATEGORÍA =====
+    // ===== CATEGORY =====
     function loadCategory() {
       const c = cat();
       $("catTitle").textContent = c.title;
       $("catSub").textContent =
         c.sub.charAt(0).toUpperCase() + c.sub.slice(1).toLowerCase();
-      // enlaces de referencia (solo en las categorías que los tengan)
+      // reference links (only in the categories that have them)
       const links = $("catLinks");
       links.innerHTML = "";
       (c.links || []).forEach(l => {
@@ -1676,6 +1971,8 @@
       box.classList.add("enter");
       updateCounter();
       refreshCatSelect();
+      // Portrait: the header height changes with each title; reposition the grid below
+      if (PORTRAIT) syncHeader();
       nomCount = c.nom.length;
       computeGrid();
       document.querySelectorAll(".gframe").forEach((gh, i) => {
@@ -1690,7 +1987,7 @@
           });
       });
 
-      // pasos: 4 nominados, ganador primer lugar y segundo lugar (si existe)
+      // steps: 4 nominees, first-place winner and second-place winner (if any)
       steps = c.nom.map((_, i) => ({ type: "nom", i }));
       steps.push({ type: "primer" });
       if (c.segundo.length) steps.push({ type: "segundo" });
@@ -1698,6 +1995,8 @@
       step = 0;
       slots.forEach(hideSlot);
       GRID.forEach((g, i) => place(slots[i], g.x, g.y, g.w, g.h));
+      // Nominees appear face-down (back shows the stage) until revealed
+      for (let i = 0; i < c.nom.length; i++) slots[i].el.classList.add("show");
       document
         .querySelectorAll(".gframe")
         .forEach((g) => g.classList.remove("off"));
@@ -1716,6 +2015,7 @@
         s.el.classList.remove("win", "flash", "tagged");
         void s.el.offsetWidth;
         s.el.classList.add("show");
+        s.photo.classList.add("open"); // flips the card and shows the photo
         $("phaseLabel").textContent = `Nominado ${st.i + 1} de ${nomCount}`;
       }
 
@@ -1736,6 +2036,7 @@
               ? "Primer lugar · Empate"
               : "Primer lugar";
           s.el.classList.add("show", "win", "tagged");
+          s.photo.classList.add("open");
           setTimeout(() => s.el.classList.add("flash"), 350);
         });
         document
@@ -1756,7 +2057,7 @@
         const n = names.length;
         const L = winnerLayout(c, true);
         const base = c.primer.length;
-        // El primer lugar se desliza a su posición final para dejar espacio al empate
+        // First place slides to its final position to make room for the tie
         L.primer.forEach((p, i) => place(slots[i], p.x, p.y, p.s, p.s));
         names.forEach((name, i) => {
           const s = slots[base + i];
@@ -1767,6 +2068,7 @@
           s.tag.textContent =
             n > 1 ? "Segundo lugar · Empate" : "Segundo lugar";
           s.el.classList.add("show", "win", "tagged");
+          s.photo.classList.add("open");
           setTimeout(() => s.el.classList.add("flash"), 350);
         });
         $("phaseLabel").textContent = "";
@@ -1785,7 +2087,7 @@
         const st = steps[step];
         nb.textContent =
           st.type === "nom"
-            ? `Revelar nominado ${st.i + 1}`
+            ? `Revelar nominado\u00a0${st.i + 1}`
             : st.type === "primer"
               ? !unlocked
                 ? "Continuar"
@@ -1794,12 +2096,12 @@
                   : "Revelar ganador"
               : "Revelar segundo lugar";
       } else {
-        nb.textContent = last ? "Ver final" : "Siguiente categoría →";
+        nb.textContent = last ? "Ver final" : "Siguiente categoría\u00a0→";
       }
       $("prevBtn").disabled = ci === 0 && step === 0;
     }
 
-    // Avanza un paso (o pasa a la siguiente categoría)
+    // Advances one step (or moves to the next category)
     function next() {
       if (busy) return;
       if (step < steps.length) {
@@ -1824,7 +2126,7 @@
       transitionTo(j, 0);
     }
 
-    // Categorías visibles: las de reconocimiento solo aparecen con la clave
+    // Visible categories: recognition ones only appear with the passcode
     const isVisible = (idx) => unlocked || !CATS[order[idx]].reco;
     function visibleCount() {
       return CATS.filter((c) => unlocked || !c.reco).length;
@@ -1842,11 +2144,11 @@
       return -1;
     }
 
-    // Retrocede: a la categoría anterior con todo revelado, o deshace el último paso
+    // Goes back: to the previous category fully revealed, or undoes the last step
     function prev() {
       if (busy) return;
       if (step > 0 && step <= steps.length) {
-        // reinicia la categoría actual y vuelve a revelar hasta el paso anterior
+        // resets the current category and reveals again up to the previous step
         const target = step - 1;
         transitionTo(ci, target);
         return;
@@ -1886,9 +2188,9 @@
       }, 380);
     }
 
-    // ===== CLAVE PARA REVELAR GANADORES =====
-    // Los ganadores van cifrados con AES-256-GCM. La clave de cifrado sale de la
-    // contraseña con PBKDF2-SHA256; sin la contraseña no hay forma de leerlos.
+    // ===== PASSCODE TO REVEAL WINNERS =====
+    // Winners are encrypted with AES-256-GCM. The encryption key comes from the
+    // passcode via PBKDF2-SHA256; without the passcode there is no way to read them.
     const WIN = {
       salt: "kLznf/rHK4K4MOmSUyNv4w==",
       iv: "uMPM2k6sDKtkpwzM",
@@ -1899,7 +2201,7 @@
     const b64ToBytes = (b) =>
       Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
 
-    // Descifra la lista de ganadores; lanza error si la contraseña no es correcta
+    // Decrypts the winners list; throws if the passcode is wrong
     async function decryptWinners(pw) {
       const base = await crypto.subtle.importKey(
         "raw",
@@ -1964,7 +2266,7 @@
       }
     }
 
-    // ===== INICIO =====
+    // ===== START =====
     function start() {
       order = CATS.map((_, i) => i);
       ci = 0;
@@ -1972,7 +2274,7 @@
       loadCategory();
     }
 
-    // Selector de categoría: solo muestra las visibles (14 a 16 requieren la clave)
+    // Category selector: shows only visible ones (14 to 16 require the passcode)
     function refreshCatSelect() {
       const sel = $("catSelect");
       sel.innerHTML = "";
@@ -1987,16 +2289,45 @@
     }
 
     $("catSelect").addEventListener("change", (e) => {
-      if (!e.target.selectedOptions.length) return; // sin opción válida (p. ej. sin clave)
+      if (!e.target.selectedOptions.length) return; // no valid option (e.g. no passcode)
       const target = Number(e.target.value);
       if (busy || target === order[ci]) {
         e.target.value = String(order[ci]);
         return;
       }
       showScreen("stage");
-      ci = target; // order es la lista en orden, así que el índice coincide
+      ci = target; // order is the ordered list, so the index matches
       transitionTo(ci, 0);
     });
+
+    // Background particles for the category screen (generated once on load)
+    function makeParticles() {
+      const host = $("lights");
+      const rnd = (a, b) => a + Math.random() * (b - a);
+      // Even spread: one cell per particle in a 10 × 5 grid, with variation within each cell
+      const cols = 10,
+        rows = 5;
+      for (let r = 0; r < rows; r++)
+        for (let c = 0; c < cols; c++) {
+        const p = document.createElement("span");
+        p.className = "light";
+        const d = rnd(8, 17); // size in stage units
+        const x = ((c + rnd(0.1, 0.9)) / cols) * 100;
+        const y = ((r + rnd(0.1, 0.9)) / rows) * 100;
+        p.style.cssText = [
+          `--x:${x.toFixed(1)}%`,
+          `--y:${y.toFixed(1)}%`,
+          `--d:${d.toFixed(1)}px`,
+          `--mx:${rnd(-60, 60).toFixed(0)}px`,
+          `--my:${rnd(-140, -60).toFixed(0)}px`, // rise
+          `--t:${rnd(9, 18).toFixed(1)}s`,
+          `--delay:${rnd(-18, 0).toFixed(1)}s`,
+          `--o:${rnd(0.35, 0.8).toFixed(2)}`,
+        ].join(";");
+        host.appendChild(p);
+      }
+    }
+    makeParticles();
 
     $("startBtn").addEventListener("click", start);
     $("nextBtn").addEventListener("click", next);
@@ -2011,7 +2342,37 @@
     $("replayBtn").addEventListener("click", () => {
       showScreen("intro");
     });
-    addEventListener("resize", fitScene);
+    // Cover carousel: each strip repeats its photos until it covers the full screen height
+    // (no gaps on phone and tablet) and keeps the same speed
+    function fillStrips() {
+      const H = $("intro").clientHeight;
+      document.querySelectorAll("#intro .track").forEach((t) => {
+        // base photo set (the original first half of each strip)
+        if (!t._base)
+          t._base = [...t.querySelectorAll("img")]
+            .slice(0, Math.ceil(t.querySelectorAll("img").length / 2))
+            .map((img) => img.cloneNode());
+        const copies = (k) => {
+          const frag = document.createDocumentFragment();
+          for (let i = 0; i < k; i++)
+            t._base.forEach((img) => frag.appendChild(img.cloneNode()));
+          return frag;
+        };
+        t.replaceChildren(copies(1));
+        const unit = t.offsetHeight; // height of one photo set
+        const k = Math.max(1, Math.ceil(H / unit) + 1);
+        // two identical halves: the -50% shift is exact with no jumps
+        t.replaceChildren(copies(k), copies(k));
+        const half = t.offsetHeight / 2;
+        t.style.animationDuration = half / 30 + "s"; // ~30 px per second
+      });
+    }
+
+    addEventListener("resize", () => {
+      fitScene();
+      fillStrips();
+    });
+    fillStrips();
 
     document.addEventListener("keydown", (e) => {
       if (!$("gate").hidden || e.target.tagName === "SELECT") return;
@@ -2033,7 +2394,7 @@
       if (e.key === "ArrowLeft") prev();
     });
 
-    // El carrusel de la portada se repite al final (copia del mismo marcado)
+    // The cover carousel repeats at the end (copy of the same markup)
     $("end").prepend(
       document.querySelector("#intro .strips").cloneNode(true),
     );
