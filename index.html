@@ -4,8 +4,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="DEV & QA AWARDS 2026: revelación de nominados y ganadores por categoría." />
-  <title>DEV & QA AWARDS 2026</title>
+  <meta name="description" content="TECH AWARDS 2026: revelación de nominados y ganadores por categoría." />
+  <title>TECH AWARDS 2026</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -15,16 +15,24 @@
     /* ===== TOKENS ===== */
     :root {
       /* Color distribution: ~60% dark base, ~30% text and neutral surfaces, ~10% gold accent */
-      --ink: #0d0c0b;          /* base */
-      --surface: #171510;      /* raised surfaces (passcode window) */
-      --ivory: #efe6cf;        /* reading text: warm neutral, leaves gold for accents */
-      --gold-deep: #9c7a3a;    /* deep gold for gradients */
-      --gold: #c8a252;         /* accent */
-      --gold-hi: #e6d39a;      /* light accent: titles and highlights */
+      --ink: #0d0c0b;
+      /* base */
+      --surface: #171510;
+      /* raised surfaces (passcode window) */
+      --ivory: #efe6cf;
+      /* reading text: warm neutral, leaves gold for accents */
+      --gold-deep: #9c7a3a;
+      /* deep gold for gradients */
+      --gold: #c8a252;
+      /* accent */
+      --gold-hi: #e6d39a;
+      /* light accent: titles and highlights */
       --cream: var(--ivory);
-      --sun: #e6d39a;          /* statue glow */
+      --sun: #e6d39a;
+      /* statue glow */
       --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
-      --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* strong ease-out curve for the interface */
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      /* strong ease-out curve for the interface */
       --display: "Cinzel", "Trajan Pro", Georgia, serif;
       --body: "Cormorant Garamond", Garamond, Georgia, serif;
     }
@@ -63,7 +71,8 @@
     /* On the stage, the background is solid and matches the frame */
     body.in-stage::before {
       opacity: 0;
-      animation-play-state: paused; /* don't animate a hidden background */
+      animation-play-state: paused;
+      /* don't animate a hidden background */
     }
 
     #stage {
@@ -142,6 +151,60 @@
       background-clip: text;
       color: transparent;
       filter: drop-shadow(0 6px 24px rgba(200, 162, 82, 0.25));
+    }
+
+
+    /* 16 small floating statues in one line under the title (intro and end) */
+    .float-field {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: clamp(3px, 0.8vw, 14px);
+      margin: clamp(14px, 2.4vh, 26px) auto 0;
+      pointer-events: none;
+    }
+
+    .float-field img {
+      display: block;
+      flex: 0 0 auto;
+      width: clamp(18px, 4vw, 60px);
+      height: auto;
+      opacity: 0;
+      filter: drop-shadow(0 0 10px rgba(230, 211, 154, 0.45)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
+    }
+
+    .screen.active .float-field img {
+      animation:
+        field-statue-in 1.2s var(--ease-out) 0s forwards,
+        field-statue-float var(--dur, 8s) ease-in-out 0s infinite;
+    }
+
+    @keyframes field-statue-in {
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes field-statue-float {
+
+      0%,
+      100% {
+        transform: translate3d(0, 0, 0) rotate(var(--rot, 0deg));
+      }
+
+      50% {
+        transform: translate3d(0, -6px, 0) rotate(calc(var(--rot, 0deg) * -1));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .float-field img,
+      .screen.active .float-field img {
+        animation: none;
+        opacity: 1;
+      }
     }
 
     .hero .sub {
@@ -666,6 +729,48 @@
       }
     }
 
+    /* Floating statue beside the winners (appears on reveal) */
+    .float-statue {
+      position: absolute;
+      opacity: 0;
+      transform: translateX(14px) scale(0.92);
+      transition: opacity 0.6s var(--ease-out), transform 0.8s var(--ease-out);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .float-statue.show {
+      opacity: 1;
+      transform: none;
+    }
+
+    .float-statue img {
+      display: block;
+      width: 100%;
+      height: auto;
+      filter:
+        drop-shadow(0 0 22px rgba(230, 211, 154, 0.45)) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.6));
+      animation: float-statue 5s ease-in-out infinite;
+    }
+
+    @keyframes float-statue {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-12px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .float-statue img {
+        animation: none;
+      }
+    }
+
     .cat-text {
       position: absolute;
       left: 280px;
@@ -847,7 +952,10 @@
     }
 
     /* Flipping card: the back is the stage and the front is the photo */
-    .slot { perspective: 1000px; }
+    .slot {
+      perspective: 1000px;
+    }
+
     .slot .photo {
       position: absolute;
       left: 0;
@@ -858,10 +966,20 @@
       transform-style: preserve-3d;
       transition: transform 0.8s var(--ease-out);
     }
-    .slot .photo.open { transform: rotateY(180deg); }
+
+    .slot .photo.open {
+      transform: rotateY(180deg);
+    }
+
     /* The name plate appears when the card flips */
-    .slot .photo:not(.open) ~ .plate { opacity: 0; }
-    .slot .plate { transition: opacity 0.5s var(--ease) 0.3s; }
+    .slot .photo:not(.open)~.plate {
+      opacity: 0;
+    }
+
+    .slot .plate {
+      transition: opacity 0.5s var(--ease) 0.3s;
+    }
+
     .slot .face {
       position: absolute;
       inset: 0;
@@ -869,16 +987,24 @@
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
     }
+
     .slot .face.back {
-      background: #0d0c0b url("img/nominado.jpeg") center / cover no-repeat;
+      background: #0d0c0b var(--back-img, url("img/nominado.jpeg")) center / cover no-repeat;
       box-shadow: inset 0 0 25px rgba(13, 12, 11, 0.5);
     }
-    .slot .face.front { transform: rotateY(180deg); }
+
+    .slot .face.front {
+      transform: rotateY(180deg);
+    }
+
     /* No photo: the front shows the stage instead of the statue */
     .slot .photo.noimg .face.front {
-      background: #0d0c0b url("img/nominado.jpeg") center / cover no-repeat;
+      background: #0d0c0b var(--back-img, url("img/nominado.jpeg")) center / cover no-repeat;
     }
-    .slot .photo.noimg .face.front img { display: none; }
+
+    .slot .photo.noimg .face.front img {
+      display: none;
+    }
 
     .slot img {
       position: absolute;
@@ -1290,7 +1416,10 @@
         display: none;
       }
 
-      .slot .photo { transition: none; }
+      .slot .photo {
+        transition: none;
+      }
+
       /* Reduced motion: particles stay still and soft */
       .light {
         animation: none;
@@ -1345,7 +1474,25 @@
     </div>
     <div class="hero">
       <p class="kicker">Premiación · Devs &amp; QA</p>
-      <h1>DEV &amp; QA<br />AWARDS 2026</h1>
+      <h1>TECH<br />AWARDS 2026</h1>
+      <div class="float-field" aria-hidden="true">
+        <img src="img/categorias-sin-fondo/01-ctrl-z-humano.png" alt="" style="--dur: 6.0s; --rot: 4deg" />
+        <img src="img/categorias-sin-fondo/02-el-fantasma.png" alt="" style="--dur: 6.8s; --rot: -6deg" />
+        <img src="img/categorias-sin-fondo/03-el-protagonista.png" alt="" style="--dur: 7.6s; --rot: 8deg" />
+        <img src="img/categorias-sin-fondo/04-el-noe.png" alt="" style="--dur: 8.4s; --rot: -4deg" />
+        <img src="img/categorias-sin-fondo/05-el-acumulador-de-tareas.png" alt="" style="--dur: 6.0s; --rot: 6deg" />
+        <img src="img/categorias-sin-fondo/06-el-inspector-gadget.png" alt="" style="--dur: 6.8s; --rot: -8deg" />
+        <img src="img/categorias-sin-fondo/07-sol-de-invierno.png" alt="" style="--dur: 7.6s; --rot: 4deg" />
+        <img src="img/categorias-sin-fondo/08-el-exterminador.png" alt="" style="--dur: 8.4s; --rot: -6deg" />
+        <img src="img/categorias-sin-fondo/09-el-pokemon-legendario.png" alt="" style="--dur: 6.0s; --rot: 8deg" />
+        <img src="img/categorias-sin-fondo/10-el-eterno-retorno.png" alt="" style="--dur: 6.8s; --rot: -4deg" />
+        <img src="img/categorias-sin-fondo/11-el-salvavidas.png" alt="" style="--dur: 7.6s; --rot: 6deg" />
+        <img src="img/categorias-sin-fondo/12-el-diplomatico.png" alt="" style="--dur: 8.4s; --rot: -8deg" />
+        <img src="img/categorias-sin-fondo/13-la-bateria-externa.png" alt="" style="--dur: 6.0s; --rot: 4deg" />
+        <img src="img/categorias-sin-fondo/14-los-gps-del-sprint.png" alt="" style="--dur: 6.8s; --rot: -6deg" />
+        <img src="img/categorias-sin-fondo/15-la-cupula-dorada.png" alt="" style="--dur: 7.6s; --rot: 8deg" />
+        <img src="img/categorias-sin-fondo/16-el-incondicional.png" alt="" style="--dur: 8.4s; --rot: -4deg" />
+      </div>
       <p class="sub">Un solo escenario.</p>
       <div class="rule"></div>
       <div class="intro-actions">
@@ -1368,7 +1515,7 @@
           <button class="key-btn" id="keyBtn" type="button">Clave</button>
         </div>
         <div class="cat-text">
-          <p class="cat-event">DEV &amp; QA AWARDS 2026</p>
+          <p class="cat-event">TECH AWARDS 2026</p>
           <p class="cat-title" id="catTitle"></p>
           <p class="cat-sub" id="catSub"></p>
           <p class="cat-links" id="catLinks"></p>
@@ -1386,6 +1533,13 @@
       </div>
       <div id="ghosts"></div>
       <div id="slots"></div>
+      <!-- Floating statues on each side of the winners; positioned by placeFloatStatue() -->
+      <div class="float-statue" id="floatStatueL" aria-hidden="true">
+        <img src="img/estatua.png" alt="" />
+      </div>
+      <div class="float-statue" id="floatStatueR" aria-hidden="true">
+        <img src="img/estatua.png" alt="" />
+      </div>
     </div>
   </section>
 
@@ -1394,6 +1548,24 @@
     <div class="hero">
       <p class="kicker">Gracias por participar</p>
       <h1 class="end-title">¡Felicidades<br />a todos!</h1>
+      <div class="float-field" aria-hidden="true">
+        <img src="img/categorias-sin-fondo/01-ctrl-z-humano.png" alt="" style="--dur: 6.0s; --rot: 4deg" />
+        <img src="img/categorias-sin-fondo/02-el-fantasma.png" alt="" style="--dur: 6.8s; --rot: -6deg" />
+        <img src="img/categorias-sin-fondo/03-el-protagonista.png" alt="" style="--dur: 7.6s; --rot: 8deg" />
+        <img src="img/categorias-sin-fondo/04-el-noe.png" alt="" style="--dur: 8.4s; --rot: -4deg" />
+        <img src="img/categorias-sin-fondo/05-el-acumulador-de-tareas.png" alt="" style="--dur: 6.0s; --rot: 6deg" />
+        <img src="img/categorias-sin-fondo/06-el-inspector-gadget.png" alt="" style="--dur: 6.8s; --rot: -8deg" />
+        <img src="img/categorias-sin-fondo/07-sol-de-invierno.png" alt="" style="--dur: 7.6s; --rot: 4deg" />
+        <img src="img/categorias-sin-fondo/08-el-exterminador.png" alt="" style="--dur: 8.4s; --rot: -6deg" />
+        <img src="img/categorias-sin-fondo/09-el-pokemon-legendario.png" alt="" style="--dur: 6.0s; --rot: 8deg" />
+        <img src="img/categorias-sin-fondo/10-el-eterno-retorno.png" alt="" style="--dur: 6.8s; --rot: -4deg" />
+        <img src="img/categorias-sin-fondo/11-el-salvavidas.png" alt="" style="--dur: 7.6s; --rot: 6deg" />
+        <img src="img/categorias-sin-fondo/12-el-diplomatico.png" alt="" style="--dur: 8.4s; --rot: -8deg" />
+        <img src="img/categorias-sin-fondo/13-la-bateria-externa.png" alt="" style="--dur: 6.0s; --rot: 4deg" />
+        <img src="img/categorias-sin-fondo/14-los-gps-del-sprint.png" alt="" style="--dur: 6.8s; --rot: -6deg" />
+        <img src="img/categorias-sin-fondo/15-la-cupula-dorada.png" alt="" style="--dur: 7.6s; --rot: 8deg" />
+        <img src="img/categorias-sin-fondo/16-el-incondicional.png" alt="" style="--dur: 8.4s; --rot: -4deg" />
+      </div>
       <div class="rule" style="margin: 30px auto"></div>
       <p class="end-note">
         Gracias por todo lo compartido este 2026. Cada voto, cada historia,
@@ -1401,7 +1573,7 @@
         verdadera gala de equipo.
       </p>
       <p class="end-year">
-        DEV &amp; QA AWARDS 2026 · Nos vemos en la próxima edición
+        TECH AWARDS 2026 · Nos vemos en la próxima edición
       </p>
       <div class="intro-actions">
         <button class="btn ghost" id="replayBtn">Volver a empezar</button>
@@ -1434,6 +1606,8 @@
     const CATS = [
       {
         title: "Ctrl + Z humano",
+        statue: "img/categorias-sin-fondo/01-ctrl-z-humano.png",
+        statueBg: "img/categorias/01-ctrl-z-humano.jpeg",
         sub: "Siempre aparece para revertir lo que alguien acaba de hacer",
         nom: [
           "Aria Sharifi",
@@ -1447,6 +1621,8 @@
 
       {
         title: "El fantasma",
+        statue: "img/categorias-sin-fondo/02-el-fantasma.png",
+        statueBg: "img/categorias/02-el-fantasma.jpeg",
         sub: "Está en el equipo, pero encontrarlo es otra historia",
         nom: [
           "Christopher Aldave",
@@ -1459,6 +1635,8 @@
       },
       {
         title: "El protagonista",
+        statue: "img/categorias-sin-fondo/03-el-protagonista.png",
+        statueBg: "img/categorias/03-el-protagonista.jpeg",
         sub: "De alguna manera, siempre termina siendo parte de la historia",
         nom: [
           "Elver Valverde",
@@ -1471,6 +1649,8 @@
       },
       {
         title: "El Noé",
+        statue: "img/categorias-sin-fondo/04-el-noe.png",
+        statueBg: "img/categorias/04-el-noe.jpeg",
         sub: "Carrea a todos los de su mesa",
         nom: ["Andy Luya", "Jair Murillo", "Manuel Baella", "Pamela Rupay"],
         primer: [],
@@ -1478,6 +1658,8 @@
       },
       {
         title: "El acumulador de tareas",
+        statue: "img/categorias-sin-fondo/05-el-acumulador-de-tareas.png",
+        statueBg: "img/categorias/05-el-acumulador-de-tareas.jpeg",
         sub: "Tiene más Hus asignados que horas en el día",
         nom: [
           "Axel Campos",
@@ -1490,6 +1672,8 @@
       },
       {
         title: "El inspector Gadget",
+        statue: "img/categorias-sin-fondo/06-el-inspector-gadget.png",
+        statueBg: "img/categorias/06-el-inspector-gadget.jpeg",
         sub: "Encuentra hasta el error que todavía no existe",
         nom: [
           "Geraldine Quispe",
@@ -1502,6 +1686,8 @@
       },
       {
         title: "Sol de invierno",
+        statue: "img/categorias-sin-fondo/07-sol-de-invierno.png",
+        statueBg: "img/categorias/07-sol-de-invierno.jpeg",
         sub: "Aparece tarde, se va temprano y aun así logra iluminar su ausencia",
         nom: [
           "Christopher Aldave",
@@ -1514,6 +1700,8 @@
       },
       {
         title: "El exterminador",
+        statue: "img/categorias-sin-fondo/08-el-exterminador.png",
+        statueBg: "img/categorias/08-el-exterminador.jpeg",
         sub: "No descansa hasta encontrar y reportar el bug",
         nom: [
           "Franco Mariño",
@@ -1526,6 +1714,8 @@
       },
       {
         title: "El Pokémon legendario",
+        statue: "img/categorias-sin-fondo/09-el-pokemon-legendario.png",
+        statueBg: "img/categorias/09-el-pokemon-legendario.jpeg",
         sub: "Siempre tiene una misión nueva para asignarte",
         nom: ["Carlos Yucra", "Andy Luya", "Pamela Rupay", "Manuel Baella"],
         primer: [],
@@ -1533,6 +1723,8 @@
       },
       {
         title: "El eterno retorno",
+        statue: "img/categorias-sin-fondo/10-el-eterno-retorno.png",
+        statueBg: "img/categorias/10-el-eterno-retorno.jpeg",
         sub: "Ejecuta regresiones tantas veces que ya se sabe los flujos de memoria",
         nom: [
           "Juan Salazar",
@@ -1546,6 +1738,8 @@
 
       {
         title: "El salvavidas",
+        statue: "img/categorias-sin-fondo/11-el-salvavidas.png",
+        statueBg: "img/categorias/11-el-salvavidas.jpeg",
         sub: "Siempre te ayuda cuando estás a punto de ahogarte con una tarea",
         nom: [
           "Franco Mariño",
@@ -1558,6 +1752,8 @@
       },
       {
         title: "El diplomático",
+        statue: "img/categorias-sin-fondo/12-el-diplomatico.png",
+        statueBg: "img/categorias/12-el-diplomatico.jpeg",
         sub: "Puede convertir una discusión técnica en una conversación civilizada",
         nom: ["Aria Sharifi", "Exon Marcelo", "Luis Reyes", "Gerardo Cunya"],
         primer: [],
@@ -1565,6 +1761,8 @@
       },
       {
         title: "La batería externa",
+        statue: "img/categorias-sin-fondo/13-la-bateria-externa.png",
+        statueBg: "img/categorias/13-la-bateria-externa.jpeg",
         sub: "Le da energía al equipo cuando todos están en modo ahorro",
         nom: [
           "Andy Luya",
@@ -1577,28 +1775,37 @@
       },
       {
         title: "Los GPS del Sprint",
+        statue: "img/categorias-sin-fondo/14-los-gps-del-sprint.png",
+        statueBg: "img/categorias/14-los-gps-del-sprint.jpeg",
         sub: "Siempre recalculando la ruta para que el equipo llegue a la meta sin perder la cordura",
         nom: ["Fabrizio", "Leo", "Walter"],
         todos: true,
+        todosLabel: "Criterio, calma y dirección firme para convertir cada sprint en una entrega cumplida.",
         reco: true,
         primer: [],
         segundo: [],
       },
       {
         title: "La Cúpula Dorada",
+        statue: "img/categorias-sin-fondo/15-la-cupula-dorada.png",
+        statueBg: "img/categorias/15-la-cupula-dorada.jpeg",
         sub: "Por marcar el norte y lograr que Dev & QA remen en la misma dirección y la última palabra antes de que salga a producción.",
         nom: ["Casandra", "Diego"],
         todos: true,
+        todosLabel: "El filtro entre ‘funciona en mi máquina’ y ‘ya está en prod’… y el botón rojo que nadie se atreve a tocar sin su visto bueno.",
         reco: true,
         primer: [],
         segundo: [],
       },
       {
         title: "El incondicional",
+        statue: "img/categorias-sin-fondo/16-el-incondicional.png",
+        statueBg: "img/categorias/16-el-incondicional.jpeg",
         sub: "Por siempre apoyar, responder y hacer todo más sencillo",
         photos: ["img/claude/12.gif", "img/claude/13.webp", "img/claude/14.gif"],
         nom: ["Claude", "Claude", "Claude"],
         todos: true,
+        todosLabel: "Siempre presente, siempre resolviendo.",
         reco: true,
         primer: [],
         segundo: [],
@@ -1619,17 +1826,19 @@
     let nomCount = 4; // nominees in the current category (2 to 4)
     // Lays out card rows (rowCounts: cards per row) in the visible area
     // all at the same size, fitted to the available width and height
-    function flowLayout(rowCounts, base, top, bottom) {
+    // reserve: px kept free on each side of the rows (room for the floating statues)
+    function flowLayout(rowCounts, base, top, bottom, reserve = 0) {
       const r = rowCounts.length;
       const maxK = Math.max(...rowCounts, 1);
-      let s = Math.min(base, (AREA.w - 32 - (maxK - 1) * 16) / maxK);
+      const usableW = AREA.w - 2 * reserve;
+      let s = Math.min(base, (usableW - 32 - (maxK - 1) * 16) / maxK);
       s = Math.min(s, (bottom - top - (r - 1) * ROW_GAP) / r - PLATE_GAP - PLATE_H);
       s = Math.max(Math.floor(s), 80);
       const blockH = r * (s + PLATE_GAP + PLATE_H) + (r - 1) * ROW_GAP;
       let y = top + Math.max(0, (bottom - top - blockH) / 2);
       return rowCounts.map((k) => {
         const rowW = k * s + (k - 1) * 16;
-        const x0 = AREA.x + (AREA.w - rowW) / 2;
+        const x0 = AREA.x + reserve + (usableW - rowW) / 2;
         const row = {
           y,
           s,
@@ -1684,24 +1893,31 @@
         nt = c.segundo.length;
       if (PORTRAIT) {
         // Portrait: first place in one row and the second-place tie below
+        // Statues flank the first-place block: keep side room, except when one winner shares a row with a tie
+        const reserve = np >= 2 || !hasSeg ? 96 : 0;
+        // Up to 2 first-place winners per row; 3+ go 2 + rest so the block stays narrow
+        const pRows = np <= 2 ? [Math.max(np, 1)] : [2, np - 2];
         const rows = flowLayout(
-          hasSeg ? [Math.max(np, 1), nt] : [Math.max(np, 1)],
-          280,
+          hasSeg ? [...pRows, nt] : pRows,
+          np === 1 && !hasSeg ? 180 : 280,
           AREA.top,
           AREA.bottom,
+          reserve,
         );
+        const pos = [];
+        pRows.forEach((k, r) => {
+          for (let j = 0; j < k; j++)
+            pos.push({ x: rows[r].xs[j], y: rows[r].y, s: rows[r].s });
+        });
+        const tr = pRows.length;
         return {
-          primer: c.primer.map((_, i) => ({
-            x: rows[0].xs[i],
-            y: rows[0].y,
-            s: rows[0].s,
-          })),
+          primer: c.primer.map((_, i) => pos[i]),
           tie: hasSeg
             ? c.segundo.map((_, i) => ({
-                x: rows[1].xs[i],
-                y: rows[1].y,
-                s: rows[1].s,
-              }))
+              x: rows[tr].xs[i],
+              y: rows[tr].y,
+              s: rows[tr].s,
+            }))
             : [],
         };
       }
@@ -1838,6 +2054,8 @@
       if (!step) return;
       const segIdx = steps.findIndex((x) => x.type === "segundo");
       const withTies = segIdx >= 0 && step > segIdx;
+      if (steps.findIndex((x) => x.type === "primer") < step)
+        placeFloatStatue(c, withTies, true);
       for (let k = 0; k < step; k++) {
         const st = steps[k];
         if (st.type === "nom") {
@@ -1927,6 +2145,94 @@
       im.src = src;
     }
 
+    // Two statues, one on each side of the winners, vertically centered.
+    // Desktop: they flank the whole winners block. Tablet and phone: they flank the first-place card(s).
+    function hideFloatStatues() {
+      $("floatStatueL").classList.remove("show");
+      $("floatStatueR").classList.remove("show");
+    }
+
+    function showFloatStatue(el, s, x, cy) {
+      if (s < 56) {
+        el.classList.remove("show");
+        return;
+      }
+      // The visible figure's center sits at 56% of the image height (measured), so align that point to cy
+      Object.assign(el.style, { left: x + "px", top: cy - 0.564 * s + "px", width: s + "px" });
+      el.classList.add("show");
+    }
+
+    // Primer step: the winner cards glide in from the grid (0.55s), so the statues stay hidden
+    // until the card has settled, then appear already on its final spot (no visible drift).
+    // Tie step and resize: positioned right away from the layout.
+    function placeFloatStatue(c, withTies, instant = false) {
+      const SW = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--W")) || 1457;
+      if (c.statue)
+        document.querySelectorAll("#floatStatueL img, #floatStatueR img").forEach((i) => {
+          if (i.getAttribute("src") !== c.statue) i.src = c.statue;
+        });
+      clearTimeout(placeFloatStatue.timer);
+      if (instant || withTies) {
+        layoutFloatStatues(c, withTies, SW, false);
+        return;
+      }
+      hideFloatStatues();
+      placeFloatStatue.timer = setTimeout(() => {
+        if (cat() === c) layoutFloatStatues(c, withTies, SW, true);
+      }, 650);
+    }
+
+    function layoutFloatStatues(c, withTies, SW, useDom) {
+      const box = useDom ? measureWinnerBox(c, withTies, SW) : null;
+      if (box) {
+        placeFloatStatueAt(SW, box.bx0, box.bx1, box.cy);
+        return;
+      }
+      const L = winnerLayout(c, withTies);
+      const group = PORTRAIT ? L.primer : [...L.primer, ...L.tie];
+      if (!group.length) {
+        hideFloatStatues();
+        return;
+      }
+      const bx0 = Math.min(...group.map((p) => p.x));
+      const bx1 = Math.max(...group.map((p) => p.x + p.s));
+      const by0 = Math.min(...group.map((p) => p.y));
+      const by1 = Math.max(...group.map((p) => p.y + p.s + PLATE_GAP + PLATE_H));
+      placeFloatStatueAt(SW, bx0, bx1, (by0 + by1) / 2);
+    }
+
+    function placeFloatStatueAt(SW, bx0, bx1, cy) {
+      const GAP = 24, EDGE = 12, MAX = PORTRAIT ? 150 : 220;
+      const roomL = bx0 - GAP - EDGE;
+      const roomR = SW - bx1 - GAP - EDGE;
+      // Same size on both sides, as large as the tighter side allows
+      const s = Math.min(MAX, roomL, roomR);
+      showFloatStatue($("floatStatueL"), s, bx0 - GAP - s, cy);
+      showFloatStatue($("floatStatueR"), s, bx1 + GAP, cy);
+    }
+
+    // Real rendered box of the winner cards, in scene units (null if they are not shown yet)
+    function measureWinnerBox(c, withTies, SW) {
+      const sc = $("scene").getBoundingClientRect();
+      const k = sc.width / SW;
+      if (!k) return null;
+      const np = c.primer.length;
+      const idx = [...Array(np).keys()];
+      if (withTies) for (let i = 0; i < c.segundo.length; i++) idx.push(np + i);
+      const boxes = idx
+        .map((i) => slots[i] && slots[i].el)
+        .filter((el) => el && el.classList.contains("win"))
+        .map((el) => el.getBoundingClientRect())
+        .filter((r) => r.width > 0);
+      if (!boxes.length) return null;
+      return {
+        bx0: (Math.min(...boxes.map((r) => r.left)) - sc.left) / k,
+        bx1: (Math.max(...boxes.map((r) => r.right)) - sc.left) / k,
+        cy:
+          ((Math.min(...boxes.map((r) => r.top)) + Math.max(...boxes.map((r) => r.bottom))) / 2 - sc.top) / k,
+      };
+    }
+
     function hideSlot(s) {
       s.el.classList.remove("show", "win", "flash", "tagged");
       s.photo.classList.remove("open");
@@ -1952,6 +2258,8 @@
     function loadCategory() {
       const c = cat();
       $("catTitle").textContent = c.title;
+      if (c.statue) document.querySelector(".statue").src = c.statue;
+      if (c.statueBg) $("slots").style.setProperty("--back-img", `url("${c.statueBg}")`);
       $("catSub").textContent =
         c.sub.charAt(0).toUpperCase() + c.sub.slice(1).toLowerCase();
       // reference links (only in the categories that have them)
@@ -1993,6 +2301,7 @@
       if (c.segundo.length) steps.push({ type: "segundo" });
 
       step = 0;
+      hideFloatStatues();
       slots.forEach(hideSlot);
       GRID.forEach((g, i) => place(slots[i], g.x, g.y, g.w, g.h));
       // Nominees appear face-down (back shows the stage) until revealed
@@ -2043,8 +2352,9 @@
           .querySelectorAll(".gframe")
           .forEach((g) => g.classList.add("off"));
         $("phaseLabel").textContent = c.todos
-          ? "Todos ganan"
+          ? c.todosLabel || "Todos ganan"
           : ganadorWord(names, true);
+        placeFloatStatue(c, false);
         const statue = document.querySelector(".statue");
         statue.classList.remove("celebrate");
         void statue.offsetWidth;
@@ -2071,6 +2381,7 @@
           s.photo.classList.add("open");
           setTimeout(() => s.el.classList.add("flash"), 350);
         });
+        placeFloatStatue(c, true);
         $("phaseLabel").textContent = "";
         confettiBurst();
       }
@@ -2309,23 +2620,23 @@
         rows = 5;
       for (let r = 0; r < rows; r++)
         for (let c = 0; c < cols; c++) {
-        const p = document.createElement("span");
-        p.className = "light";
-        const d = rnd(8, 17); // size in stage units
-        const x = ((c + rnd(0.1, 0.9)) / cols) * 100;
-        const y = ((r + rnd(0.1, 0.9)) / rows) * 100;
-        p.style.cssText = [
-          `--x:${x.toFixed(1)}%`,
-          `--y:${y.toFixed(1)}%`,
-          `--d:${d.toFixed(1)}px`,
-          `--mx:${rnd(-60, 60).toFixed(0)}px`,
-          `--my:${rnd(-140, -60).toFixed(0)}px`, // rise
-          `--t:${rnd(9, 18).toFixed(1)}s`,
-          `--delay:${rnd(-18, 0).toFixed(1)}s`,
-          `--o:${rnd(0.35, 0.8).toFixed(2)}`,
-        ].join(";");
-        host.appendChild(p);
-      }
+          const p = document.createElement("span");
+          p.className = "light";
+          const d = rnd(8, 17); // size in stage units
+          const x = ((c + rnd(0.1, 0.9)) / cols) * 100;
+          const y = ((r + rnd(0.1, 0.9)) / rows) * 100;
+          p.style.cssText = [
+            `--x:${x.toFixed(1)}%`,
+            `--y:${y.toFixed(1)}%`,
+            `--d:${d.toFixed(1)}px`,
+            `--mx:${rnd(-60, 60).toFixed(0)}px`,
+            `--my:${rnd(-140, -60).toFixed(0)}px`, // rise
+            `--t:${rnd(9, 18).toFixed(1)}s`,
+            `--delay:${rnd(-18, 0).toFixed(1)}s`,
+            `--o:${rnd(0.35, 0.8).toFixed(2)}`,
+          ].join(";");
+          host.appendChild(p);
+        }
     }
     makeParticles();
 
