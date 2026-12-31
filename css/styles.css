@@ -4,7 +4,7 @@
       --ink: #0d0c0b;
       /* base */
       --surface: #171510;
-      /* raised surfaces (passcode window) */
+      /* raised surfaces */
       --ivory: #efe6cf;
       /* reading text: warm neutral, leaves gold for accents */
       --gold-deep: #9c7a3a;
@@ -332,7 +332,7 @@
       color: var(--cream);
     }
 
-    /* Passcode button: always in the top strip, in every category */
+    /* Tools in the top strip (category selector), in every category */
     .band-tools {
       position: absolute;
       right: 28px;
@@ -342,101 +342,6 @@
       display: flex;
       align-items: center;
       gap: 10px;
-    }
-
-    .key-btn {
-      font-family: var(--display);
-      font-size: 11px;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--cream);
-      background: transparent;
-      border: 1px solid rgba(230, 211, 154, 0.7);
-      border-radius: 999px;
-      padding: 8px 32px;
-      cursor: pointer;
-    }
-
-    .key-btn:disabled {
-      opacity: 0.5;
-      cursor: default;
-    }
-
-    /* Passcode window to reveal winners */
-    .gate {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(13, 12, 11, 0.88);
-    }
-
-    .gate[hidden] {
-      display: none;
-    }
-
-    .gate-box {
-      width: min(380px, 90vw);
-      padding: 32px;
-      border: 1px solid rgba(200, 162, 82, 0.6);
-      background: var(--surface);
-      text-align: center;
-      animation: gate-in 0.22s var(--ease-out) both;
-    }
-
-    /* Passcode window entrance: starts near full size, not from nothing */
-    @keyframes gate-in {
-      from {
-        opacity: 0;
-        transform: scale(0.95);
-      }
-
-      to {
-        opacity: 1;
-        transform: none;
-      }
-    }
-
-    .gate-kicker {
-      font-family: var(--display);
-      letter-spacing: 0.3em;
-      text-transform: uppercase;
-      font-size: 12px;
-      color: var(--gold);
-      margin: 0 0 18px;
-    }
-
-    #gateInput {
-      width: 100%;
-      box-sizing: border-box;
-      background: transparent;
-      color: var(--cream);
-      border: 1px solid rgba(200, 162, 82, 0.6);
-      padding: 12px;
-      font-size: 18px;
-      letter-spacing: 0.2em;
-      text-align: center;
-    }
-
-    .gate-err {
-      min-height: 20px;
-      color: var(--gold-hi);
-      font-size: 13px;
-      margin: 10px 0 0;
-    }
-
-    .gate-actions {
-      display: flex;
-      gap: 12px;
-      justify-content: center;
-      margin-top: 14px;
-    }
-
-    .gate-actions .btn {
-      padding: 14px 24px;
-      font-size: 13px;
     }
 
     /* Neutral button to reveal the winner (without the gold used by other actions) */
@@ -1282,9 +1187,8 @@
       font-size: 12px;
     }
 
-    /* Start and Passcode buttons: same height, width and typography on all screens */
-    .intro-actions .btn,
-    .intro-actions .key-btn {
+    /* Start button: same height, width and typography on all screens */
+    .intro-actions .btn {
       width: 240px;
       max-width: 100%;
       height: 62px;

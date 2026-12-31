@@ -139,7 +139,6 @@ const CATS = [
     todos: true,
     todosLabel:
       "Criterio, calma y dirección firme para convertir cada sprint en una entrega cumplida.",
-    reco: true,
     primer: [],
     segundo: [],
   },
@@ -152,7 +151,6 @@ const CATS = [
     todos: true,
     todosLabel:
       "El filtro entre ‘funciona en mi máquina’ y ‘ya está en prod’… y el botón rojo que nadie se atreve a tocar sin su visto bueno.",
-    reco: true,
     primer: [],
     segundo: [],
   },
@@ -164,7 +162,6 @@ const CATS = [
     nom: ["Dari Patiño", "Alejandro Loo", "Mariel Garcia", "Melissa Cossio"],
     todos: true,
     todosLabel: "Calma ansiedades de negocio, acomoda deseos de cliente",
-    reco: true,
     primer: [],
     segundo: [],
   },
@@ -177,7 +174,6 @@ const CATS = [
     nom: ["Claude", "Claude", "Claude"],
     todos: true,
     todosLabel: "Siempre presente, siempre resolviendo.",
-    reco: true,
     primer: [],
     segundo: [],
   },
@@ -780,7 +776,7 @@ function updateButton() {
   const nb = $("nextBtn");
   nb.classList.toggle(
     "neutral",
-    step < steps.length && steps[step].type === "primer" && unlocked,
+    step < steps.length && steps[step].type === "primer",
   );
   if (step < steps.length) {
     const st = steps[step];
@@ -788,11 +784,9 @@ function updateButton() {
       st.type === "nom"
         ? `Revelar nominado\u00a0${st.i + 1}`
         : st.type === "primer"
-          ? !unlocked
-            ? "Continuar"
-            : cat().todos
-              ? "Revelar ganadores"
-              : "Revelar ganador"
+          ? cat().todos
+            ? "Revelar ganadores"
+            : "Revelar ganador"
           : "Revelar segundo lugar";
   } else {
     nb.textContent = last ? "Ver final" : "Siguiente categoría\u00a0→";
@@ -804,10 +798,6 @@ function updateButton() {
 function next() {
   if (busy) return;
   if (step < steps.length) {
-    if (steps[step].type === "primer" && !unlocked) {
-      advanceCategory();
-      return;
-    }
     const st = steps[step];
     // Revealing winners plays the Academy audio on loop, until "Next category"
     if (st.type === "primer" || st.type === "segundo")
@@ -831,22 +821,15 @@ function advanceCategory() {
   transitionTo(j, 0);
 }
 
-// Visible categories: recognition ones only appear with the passcode
-const isVisible = (idx) => unlocked || !CATS[order[idx]].reco;
-function visibleCount() {
-  return CATS.filter((c) => unlocked || !c.reco).length;
-}
 function updateCounter() {
   $("counterBig").innerHTML =
-    `${String(ci + 1).padStart(2, "0")}<small>/${visibleCount()}</small>`;
+    `${String(ci + 1).padStart(2, "0")}<small>/${CATS.length}</small>`;
 }
 function nextCi() {
-  for (let j = ci + 1; j < order.length; j++) if (isVisible(j)) return j;
-  return -1;
+  return ci + 1 < order.length ? ci + 1 : -1;
 }
 function prevCi() {
-  for (let j = ci - 1; j >= 0; j--) if (isVisible(j)) return j;
-  return -1;
+  return ci - 1 >= 0 ? ci - 1 : -1;
 }
 
 // Goes back: to the previous category fully revealed, or undoes the last step
@@ -876,9 +859,7 @@ function transitionTo(newCi, target) {
     loadCategory();
     AudioManager.playCategory(newCi);
     if (target === "full") {
-      const lim = unlocked
-        ? steps.length
-        : steps.findIndex((x) => x.type === "primer");
+      const lim = steps.length;
       for (let k = 0; k < lim; k++) applyStep(k);
       step = lim;
     } else {
@@ -895,87 +876,31 @@ function transitionTo(newCi, target) {
   }, 380);
 }
 
-// ===== PASSCODE TO REVEAL WINNERS =====
-// Winners are encrypted with AES-256-GCM. The encryption key comes from the
-// passcode via PBKDF2-SHA256; without the passcode there is no way to read them.
-const WIN = {
-  salt: "Wq5bj1MWzA1shBXVLsBG8A==",
-  iv: "lN7FOLi0BbcCNhj8",
-  ct: "V3OvEq6fmtNWpA5JHt6U/T3HqaAjS48NmeW7rPWaE3zqOce7qT42qD8kCuhDpf2VmMH7iSUYc+ztDINNJF5nJZfY6AVqzM8cGmRPnDLTZhVitB+zMY0wlpl2GQUCh2lHnlQ/UTruv5pKmZSwqNt2Jn10O4xt8cYsC5nRXTaaxyHaHNB91hxQqFmUyLd4WmcBdj9WfSuP/BHt0pOFC5BhwxlWTyhi60Jdp52Jmtn7Cr3xF7tqgwOUh5GZhtllNGg40xG+k9QSPWBgNjDlqc7DXTGo4MNdSmDLR3WKtmGw7tZM/8WIxGOnCLjhTFT2B4GAdRLRQ4CCbfiXAUrTHrmJnJe4qa0bygBkthnHY+Oqnn0hPPFOOr5ZRG2eVtZ3lgY2XmGm4rqwu8XaUIO/y5jImC+Uqo/V503th/6Ka27FtXylYdR+b6OmslDKsXljXxXnTMokAJ7A6AYRCoDbkewTf++utiSRf5St9Lqd1LbSsJ+Exwid7SM6zUX9lra6u9zsD0ExSDz/VyZrHxzS3i61aKpgCkGmyISbVQMo8OnuONJrqHmGuP9enihSdbfJsw8iR1XjBi2t9kUDDXCNOC0+IkzYgTszbPnTQGpQoWx7X/lrTEQwSfJxOCS6CEf2Lz1QDFvgJM/gzEJt7awRZ8XgdrT/xz47iIdkyitK5jS3d7XCKmEr/2ASO/Sx7KNpR0OiMCMNQ5s5lW7P4F4Zoq9wmutyF922qIl8FSaASRRARJukJb5oALnObe9zwuatHmShJCzA5DQ4+SuDAegtZ0JynJ/+nUKb6MdIRl4wntBvjJqDOJVnn/lU/5/v6OTgJ1Mlk5tqNzJyWhXG5c9Ixtq9MsgIktyEWPLfPKkLQ4Xu48eKdhlcXteSyKN7vW6IMN0ejgWn1w33CMokneJs5yR5vTTGXnysOYbVvp86UOXGVAP4UH3239EXZDQgyjT902Q3AQrmFsnEWw9y6ONgpybtgfZBji9n2NAcVyQblhF4vt/8dP6vYBeDQJuCtffnQJeNplNH/N/R0IsmayhJsEVEVwT2C9TvyBrVNpxhNqcgCG8XbmdBkKUKT3BVz/Ja+9804PaYUtFQsT9g48VkWz+OA5zw7FIvCos3IAirdhmKqLzbUhPJMHnjKZAOoDHp/DZC3MdVDoV6JgCa+b1jq/g1gc+O89PheVQJ7ksezJoogIWMwu9pJoKpKyNgm4fEbpcFYfAYE2uLItzWIFVbobKQgGvU6IOiAA5pkRNDprJX5tpcYVn+yikq0rZobOqLLhwdVxqFZ1MRJ7T5HHewGSmKkM+WM8VA",
-  iter: 210000,
-};
-let unlocked = false;
-const b64ToBytes = (b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
-
-// Decrypts the winners list; throws if the passcode is wrong
-async function decryptWinners(pw) {
-  const base = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(pw),
-    "PBKDF2",
-    false,
-    ["deriveKey"],
-  );
-  const aes = await crypto.subtle.deriveKey(
-    {
-      name: "PBKDF2",
-      salt: b64ToBytes(WIN.salt),
-      iterations: WIN.iter,
-      hash: "SHA-256",
-    },
-    base,
-    { name: "AES-GCM", length: 256 },
-    false,
-    ["decrypt"],
-  );
-  const plain = await crypto.subtle.decrypt(
-    { name: "AES-GCM", iv: b64ToBytes(WIN.iv) },
-    aes,
-    b64ToBytes(WIN.ct),
-  );
-  return JSON.parse(new TextDecoder().decode(plain));
-}
-
-function openGate() {
-  $("gate").hidden = false;
-  $("gateInput").value = "";
-  $("gateErr").textContent = "";
-  setTimeout(() => $("gateInput").focus(), 0);
-}
-function closeGate() {
-  $("gate").hidden = true;
-}
-
-async function submitGate() {
-  let win;
-  try {
-    win = await decryptWinners($("gateInput").value);
-  } catch (e) {
-    win = null;
-  }
-  if (win) {
-    CATS.forEach((c, i) => {
-      c.primer = win[i].p;
-      c.segundo = win[i].s;
-    });
-    unlocked = true;
-    if (typeof cat === "function" && steps && steps.length) {
-      const c = cat();
-      steps = c.nom.map((_, i) => ({ type: "nom", i }));
-      steps.push({ type: "primer" });
-      if (c.segundo.length) steps.push({ type: "segundo" });
-    }
-    closeGate();
-    updateCounter();
-    refreshCatSelect();
-    updateButton();
-    // Correct passcode from the intro: enters the same way as "Start"
-    if ($("intro").classList.contains("active")) start();
-  } else {
-    $("gateErr").textContent = "Clave incorrecta";
-    $("gateInput").select();
-  }
-}
+// ===== WINNERS =====
+ // Winners of each category: p = primer lugar, s = segundo lugar
+const WIN = [
+  { p: ["Jair Murillo"], s: [] },
+  { p: ["Maximo Apaza"], s: ["Christopher Aldave", "Elver Valverde"] },
+  { p: ["Manuel Baella"], s: ["Elver Valverde"] },
+  { p: ["Pamela Rupay"], s: ["Andy Luya", "Jair Murillo"] },
+  { p: ["Manuel Baella"], s: ["Marco Velarde", "Exon Marcelo"] },
+  { p: ["Jair Murillo"], s: ["Geraldine Quispe", "Jenny Rojas"] },
+  { p: ["Elver Valverde"], s: [] },
+  { p: ["Franco Mariño", "Jair Murillo"], s: [] },
+  { p: ["Pamela Rupay"], s: ["Andy Luya"] },
+  { p: ["Jenny Rojas"], s: ["Geraldine Quispe", "Jean Rengifo"] },
+  { p: ["Carlos Yucra"], s: ["Franco Mariño", "Gerardo Cunya"] },
+  { p: ["Luis Reyes"], s: ["Aria Sharifi", "Exon Marcelo"] },
+  { p: ["Andy Luya"], s: ["Roy Palomino", "Stephano Cornejo"] },
+  { p: ["Fabrizio", "Leo", "Walter"], s: [] },
+  { p: ["Casandra", "Diego"], s: [] },
+  { p: ["Dari Patiño", "Alejandro Loo", "Mariel Garcia", "Melissa Cossio"], s: [] },
+  { p: ["Claude", "Claude", "Claude"], s: [] },
+];
+CATS.forEach((c, i) => {
+  c.primer = WIN[i].p;
+  c.segundo = WIN[i].s;
+});
 
 // ===== START =====
 function start() {
@@ -987,12 +912,11 @@ function start() {
   loadCategory();
 }
 
-// Category selector: shows only visible ones (14 to 17 require the passcode)
+// Category selector: shows every category
 function refreshCatSelect() {
   const sel = $("catSelect");
   sel.innerHTML = "";
   CATS.forEach((c, i) => {
-    if (!unlocked && c.reco) return;
     const o = document.createElement("option");
     o.value = i;
     o.textContent = `${String(i + 1).padStart(2, "0")} · ${c.title}`;
@@ -1002,7 +926,7 @@ function refreshCatSelect() {
 }
 
 $("catSelect").addEventListener("change", (e) => {
-  if (!e.target.selectedOptions.length) return; // no valid option (e.g. no passcode)
+  if (!e.target.selectedOptions.length) return; // no valid option
   const target = Number(e.target.value);
   if (busy || target === order[ci]) {
     e.target.value = String(order[ci]);
@@ -1046,13 +970,6 @@ $("startBtn").addEventListener("click", start);
 AudioManager.autoplayIntro(); // intro music starts on load (see autoplayIntro)
 $("nextBtn").addEventListener("click", next);
 $("prevBtn").addEventListener("click", prev);
-$("keyBtn").addEventListener("click", openGate);
-$("gateOk").addEventListener("click", submitGate);
-$("gateCancel").addEventListener("click", closeGate);
-$("gateInput").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") submitGate();
-  if (e.key === "Escape") closeGate();
-});
 $("replayBtn").addEventListener("click", () => {
   showScreen("intro");
   AudioManager.playIntro();
@@ -1090,7 +1007,7 @@ addEventListener("resize", () => {
 fillStrips();
 
 document.addEventListener("keydown", (e) => {
-  if (!$("gate").hidden || e.target.tagName === "SELECT") return;
+  if (e.target.tagName === "SELECT") return;
   const onStage = $("stage").classList.contains("active");
   if (
     !onStage &&
