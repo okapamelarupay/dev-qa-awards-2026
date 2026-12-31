@@ -1079,7 +1079,7 @@ function fillStrips() {
     // two identical halves: the -50% shift is exact with no jumps
     t.replaceChildren(copies(k), copies(k));
     const half = t.offsetHeight / 2;
-    t.style.animationDuration = half / 40 + "s"; // ~40 px per second
+    t.style.animationDuration = half / 60 + "s"; // ~50 px per second
   });
 }
 
